@@ -1,0 +1,112 @@
+---
+title: "rmarkdown-stargazer assignment"
+output: html_document
+date: "2026-04-28"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Assignment 3: Stargazer
+
+## Importing the data & stargazer:
+
+data <- read.csv("economic_dataNEWfinal1221.csv")
+install.packages("stargazer")
+library(stargazer)
+
+# These are the models I ran for my final project; I've included the requirments from Assignment 4 below 
+
+
+## Running basic OLS
+
+m1 <- lm(mobility_index ~ long_commute , data = data)
+
+## Adding socioeconomic controls:
+
+m2 <- lm(mobility_index ~ long_commute + unemployment_rate, data = data)
+
+## Adding demographic controls:
+
+m3 <- lm(mobility_index ~ long_commute + unemployment_rate + male_share + black_share + native_share + asian_share + hispanic_share + pacific_islander_share + some_other_race_share+ two_or_more_share, data = data)
+
+
+## Fixed effects, final model:
+
+m4 <- lm(mobility_index ~ long_commute + unemployment_rate + male_share + black_share + hispanic_share + native_share + asian_share + pacific_islander_share + some_other_race_share + two_or_more_share + factor(state),data = data)
+         
+# Creating the model 
+
+stargazer(m1, m2, m3, m4,
+          type = "html",
+          title = "OLS Models Predicting Mobility Index",
+          dep.var.labels = "Mobility Index",
+          covariate.labels = c("Long Commute",
+                               "Unemployment Rate",
+                               "Male Share",
+                               "Black Share",
+                               "Hispanic Share",
+                               "Native Share",
+                               "Asian Share",
+                               "Pacific Islander Share" ,
+                               "Other Share",
+                               "Two or More"),
+          omit = "factor\\(state\\)",
+          add.lines = list(c("State Fixed Effects", "No", "No", "No", "Yes")),
+          out = "regression_table.html")
+          
+
+# Analysis: 
+
+In Model 4, which includes state fixed effects and all control variables, a 1-percentage-point increase in the share of workers with long commutes is associated with a 0.161 percentage point increase in the mobility index. This suggests a positive relationship between long commute share and the mobility index. Since the mobility index is constructed from college level and median income, counties with higher long-commute shares may also tend to have higher levels of education, higher median incomes, or both. This is surprising to me as past research suggests that those with longer commute times may be disadvantaged in terms of their economic mobility, as found in some of Chetty's famous work.
+
+The unemployment rate is negative and statistically significant. A 1-percentage-point increase in unemployment is associated with a 1.437 percentage point decrease in the mobility index. This is what one would expect, as high unemployment never correlates with upward economic mobility, suggesting that counties with higher unemployment tend to have lower mobility scores. 
+
+The male share coefficient is also negative and statistically significant. A 1-percentage-point increase in male share is associated with a 0.552 percentage point decrease in the mobility index. This suggests  that counties with a higher percentage of male residents tend to have lower mobility index scores as opposed to counties that are more female-dominated
+          
+          
+          
+## ASSIGNMENT 4- JUST INCLUDED FOR THE FILTERING REQUIRMENTS, HOWEVER, DID NOT USE FOR MY FINAL ANALYSIS
+
+## Filtered Dataset Model:
+
+ny_data <- subset(data, state == "36")  # 36 = NY FIPS code
+
+model2 <- lm(mobility_index ~ long_commute + college_rate, data = ny_data)
+summary(model2)
+
+## Preferred regression: changing the dependent variable:
+model3 <- lm(college_rate ~ long_commute + mobility_index, data = data)
+
+## Stargazer table:
+install.packages("stargazer")
+library(stargazer)
+
+stargazer(model1, model2, model3, type = "text",
+          title = "Regression Results",
+          dep.var.labels = "Mobility Index",
+          covariate.labels = c("Long Commute", "College Rate"),
+          omit.stat = c("f", "ser"))
+
+##7: Explanation 
+In my preferred regression, the coefficient on college_rate is positive, indicating that counties with higher levels of education tend to have higher economic mobility. This relationship is statistically significant (p < 0.05), suggesting the effect is unlikely due to chance. Economically, a one percentage point increase in college attainment is associated with an increase in the mobility index, holding other factors constant. Comparing models, the results remain generally consistent, although filtering the dataset slightly changes the magnitude of the coefficients, indicating some variation across subsets of counties.
+
+
+
+```{r cars}
+library(tidyverse)
+
+
+summary(cars)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
